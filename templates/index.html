@@ -43,6 +43,12 @@
         <div class="stat-description">Saadut työtarjoukset</div>
     </div>
 
+    <div class="stat-card">
+        <div class="stat-label">Hylätty</div>
+        <div class="stat-value-hylätty">{{ rows|selectattr('status', 'equalto', 'Hylätty')|list|length }}</div>
+        <div class="stat-description">Hylätyt hakemukset</div>
+    </div>
+
 </section>
 
 <section class="panel" id="applications">

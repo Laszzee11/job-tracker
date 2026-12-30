@@ -196,16 +196,17 @@ p {
 
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
     margin-bottom: 28px;
 }
 
 .stat-card {
     background: white;
-    padding: 21px;
+    padding: 18px;
     border: 1px solid #e8ecf1;
     border-radius: 10px;
+    min-width: 0;
 }
 
 .stat-label {
@@ -240,6 +241,13 @@ p {
     font-weight: 700;
     margin: 12px 0 5px;
     color: #4a9255;
+}
+
+.stat-value-hylätty {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 12px 0 5px;
+    color: #e92f2f;
 }
 
 .stat-description {
