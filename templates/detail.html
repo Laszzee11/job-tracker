@@ -1,121 +1,152 @@
-<!doctype html>
-<html lang="fi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ application.company }} - JobTracker</title>
-</head>
-<body>
+{% extends "base.html" %}
 
-    <p>
-        <a href="{{ url_for('index') }}">← Takaisin etusivulle</a>
-    </p>
 
-    <h1>{{ application.company }}</h1>
-    <h2>{{ application.role }}</h2>
+{% block title %}{{ application.company }} - Työnhakuseuranta{% endblock %}
 
-    <p>
-        Nykyinen tilanne: <strong>{{ application.status }}</strong>
-    </p>
+{% block content %}
 
-    <hr>
+<div class="page-heading">
+    <div>
+        <a href="{{ url_for('index') }}" class="table-link">
+            ← Takaisin hakemuksiin
+        </a>
+        <h1 style="margin-top: 15px;">{{ application.company }}</h1>
+        <p>{{ application.role }}</p>
+    </div>
 
-    <h2>Muokkaa hakemuksen tietoja</h2>
+    <span class="status status-{{ application.status|lower }}">
+        {{ application.status }}
+    </span>
+</div>
+
+<section class="panel">
+    <div class="panel-heading">
+        <h2>Hakemuksen tiedot</h2>
+        <p>Voit päivittää hakemuksen tietoja ja tilannetta.</p>
+    </div>
 
     <form
-        action="{{ url_for(
-            'edit_application',
-            application_id=application.id
-        ) }}"
+        action="{{ url_for('edit_application', application_id=application.id) }}"
         method="POST"
+        class="application-form"
     >
 
-        <p>
-            <label>Yritys</label><br>
-            <input type="text" name="company"
-                   value="{{ application.company }}" required>
-        </p>
+        <div class="form-grid">
 
-        <p>
-            <label>Tehtävä</label><br>
-            <input type="text" name="role"
-                   value="{{ application.role }}" required>
-        </p>
+            <div class="form-group">
+                <label>Yritys</label>
+                <input type="text" name="company"
+                       value="{{ application.company }}" required>
+            </div>
 
-        <p>
-            <label>Hakupäivä</label><br>
-            <input type="date" name="applied_on"
-                   value="{{ application.applied_on }}" required>
-        </p>
+            <div class="form-group">
+                <label>Tehtävä</label>
+                <input type="text" name="role"
+                       value="{{ application.role }}" required>
+            </div>
 
-        <p>
-            <label>Tilanne</label><br>
-            <select name="status">
-                {% for status in statuses %}
-                <option value="{{ status }}"
-                    {% if application.status == status %}
-                        selected
-                    {% endif %}
-                >
-                    {{ status }}
-                </option>
-                {% endfor %}
-            </select>
-        </p>
+            <div class="form-group">
+                <label>Hakupäivä</label>
+                <input type="date" name="applied_on"
+                       value="{{ application.applied_on }}" required>
+            </div>
 
-        <p>
-            <label>Työpaikkailmoitus</label><br>
-            <input type="url" name="job_url"
-                   value="{{ application.job_url or '' }}">
-        </p>
+            <div class="form-group">
+                <label>Tilanne</label>
+                <select name="status">
+                    {% for status in statuses %}
+                    <option value="{{ status }}"
+                        {% if application.status == status %}selected{% endif %}>
+                        {{ status }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
 
-        <p>
-            <label>Muistiinpanot</label><br>
-            <textarea name="notes" rows="5" cols="40">{{ application.notes or '' }}</textarea>
-        </p>
+            <div class="form-group full-width">
+                <label>Työpaikkailmoitus</label>
+                <input type="url" name="job_url"
+                       value="{{ application.job_url or '' }}">
+            </div>
 
-        <button type="submit">Tallenna muutokset</button>
+            <div class="form-group full-width">
+                <label>Muistiinpanot</label>
+                <textarea name="notes" rows="4">{{ application.notes or '' }}</textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">
+                Tallenna muutokset
+            </button>
+        </div>
 
     </form>
+</section>
 
-    <hr>
-
-    <h2>Tapahtumahistoria</h2>
+<section class="panel">
+    <div class="panel-heading">
+        <h2>Tapahtumahistoria</h2>
+        <p>Hakemukseen liittyvät yhteydenotot ja muut tapahtumat.</p>
+    </div>
 
     <form
-        action="{{ url_for(
-            'add_application_event',
-            application_id=application.id
-        ) }}"
+        action="{{ url_for('add_application_event', application_id=application.id) }}"
         method="POST"
+        class="application-form"
     >
 
-        <p>
-            <label>Uusi tapahtuma tai muistiinpano</label><br>
+        <div class="form-group">
+            <label>Lisää tapahtuma</label>
             <textarea name="description"
                       rows="3"
-                      cols="40"
-                      placeholder="Esim. Rekrytoija soitti ja sovimme haastattelun..."
+                      placeholder="Esim. Rekrytoija otti yhteyttä ja sovimme haastattelun..."
                       required></textarea>
-        </p>
+        </div>
 
-        <button type="submit">Lisää tapahtuma</button>
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">
+                + Lisää tapahtuma
+            </button>
+        </div>
 
     </form>
 
-    <h3>Aiemmat tapahtumat</h3>
-
-    {% for event in events %}
-        <article>
+    <section class="panel delete-panel">
+        <div class="panel-heading">
+            <h2>Poista hakemus</h2>
             <p>
-                <strong>{{ event.created_at }}</strong>
+                Hakemuksen poistaminen poistaa myös siihen liittyvän
+                tapahtumahistorian. Toimintoa ei voi peruuttaa.
             </p>
-            <p>{{ event.description }}</p>
-            <hr>
-        </article>
-    {% else %}
-        <p>Ei vielä tapahtumia.</p>
-    {% endfor %}
 
-</body>
-</html>
+            <form
+                action="{{ url_for('delete_application', application_id=application.id) }}"
+                method="POST"
+                onsubmit="return confirm('Haluatko varmasti poistaa tämän hakemuksen ja kaikki siihen liittyvät tapahtumat?');"
+            >
+                <button type="submit" class="button button-danger">
+                    Poista hakemus
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <div style="padding: 10px 24px 24px;">
+        {% for event in events %}
+        <div style="padding: 15px 0; border-bottom: 1px solid #edf0f4;">
+            <div style="font-size: 11px; color: #8995a5; margin-bottom: 7px;">
+                {{ event.created_at }}
+            </div>
+            <div style="color: #354256; line-height: 1.6;">
+                {{ event.description }}
+            </div>
+        </div>
+        {% else %}
+        <p>Ei vielä tapahtumia.</p>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}

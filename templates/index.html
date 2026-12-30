@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Yleiskatsaus - JobTracker{% endblock %}
+{% block title %}Yleiskatsaus - Työnhakuseuranta{% endblock %}
 
 {% block content %}
 
@@ -10,9 +10,11 @@
         <p>Seuraa työnhakusi etenemistä ja hallitse hakemuksiasi.</p>
     </div>
 
-    <a href="#add-form" class="button button-primary">
-        + Lisää hakemus
-    </a>
+    <button type="button"
+        id="open-add-modal"
+        class="button button-primary">
+    + Lisää hakemus
+    </button>
 </div>
 
 <section class="stats-grid">
@@ -119,90 +121,120 @@
     </div>
 </section>
 
-<section class="panel form-panel" id="add-form">
-    <div class="panel-heading">
-        <div>
-            <h2>Lisää uusi hakemus</h2>
-            <p>Tallenna uusi työpaikkahakemus seurantaan.</p>
+    <div class="modal-overlay" id="add-modal" hidden>
+        <div class="modal">
+
+            <div class="modal-header">
+                <div>
+                    <h2>Lisää uusi hakemus</h2>
+                    <p>Tallenna uusi työpaikkahakemus seurantaan.</p>
+                </div>
+
+                <button type="button"
+                        class="modal-close"
+                        id="close-add-modal"
+                        aria-label="Sulje">
+                    ×
+                </button>
+            </div>
+
+            <form action="{{ url_for('add_application') }}"
+                method="POST">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label>Yritys *</label>
+                        <input type="text" name="company"
+                            placeholder="Yrityksen nimi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Haettu tehtävä *</label>
+                        <input type="text" name="role"
+                            placeholder="Esim. IT-asiantuntija" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Hakupäivä *</label>
+                        <input type="date" name="applied_on"
+                            value="{{ today }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Tilanne</label>
+                        <select name="status">
+                            <option>Odottaa</option>
+                            <option>Haastattelu</option>
+                            <option>Hylätty</option>
+                            <option>Tarjous</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Työpaikkailmoituksen URL</label>
+                        <input type="url" name="job_url"
+                            placeholder="https://...">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label>Muistiinpanot</label>
+                        <textarea name="notes" rows="3"
+                                placeholder="Lisätietoja hakemuksesta..."></textarea>
+                    </div>
+
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button"
+                            class="button button-secondary"
+                            id="cancel-add-modal">
+                        Peruuta
+                    </button>
+
+                    <button type="submit"
+                            class="button button-primary">
+                        Tallenna hakemus
+                    </button>
+                </div>
+
+            </form>
+
         </div>
     </div>
 
-    <form action="{{ url_for('add_application') }}" method="POST"
-          class="application-form">
+    <script>
+    const modal = document.getElementById("add-modal");
+    const openButton = document.getElementById("open-add-modal");
+    const closeButton = document.getElementById("close-add-modal");
+    const cancelButton = document.getElementById("cancel-add-modal");
 
-        <div class="form-grid">
+    function openModal() {
+        modal.hidden = false;
+        document.body.classList.add("modal-open");
+        modal.querySelector('input[name="company"]').focus();
+    }
 
-            <div class="form-group">
-                <label>Yritys *</label>
-                <input type="text" name="company"
-                       placeholder="Yrityksen nimi" required>
-            </div>
+    function closeModal() {
+        modal.hidden = true;
+        document.body.classList.remove("modal-open");
+        openButton.focus();
+    }
 
-            <div class="form-group">
-                <label>Haettu tehtävä *</label>
-                <input type="text" name="role"
-                       placeholder="Esim. IT-asiantuntija" required>
-            </div>
+    openButton.addEventListener("click", openModal);
+    closeButton.addEventListener("click", closeModal);
+    cancelButton.addEventListener("click", closeModal);
 
-            <div class="form-group">
-                <label>Hakupäivä *</label>
-                <input type="date" name="applied_on"
-                       value="{{ today }}" required>
-            </div>
-
-            <div class="form-group">
-                <label>Tilanne</label>
-                <select name="status">
-                    <option>Odottaa</option>
-                    <option>Haastattelu</option>
-                    <option>Hylätty</option>
-                    <option>Tarjous</option>
-                </select>
-            </div>
-
-            <div class="form-group full-width">
-                <label>Työpaikkailmoituksen URL</label>
-                <input type="url" name="job_url"
-                       placeholder="https://...">
-            </div>
-
-            <div class="form-group full-width">
-                <label>Muistiinpanot</label>
-                <textarea name="notes" rows="3"
-                          placeholder="Lisätietoja hakemuksesta..."></textarea>
-            </div>
-
-        </div>
-
-        <div class="form-actions">
-            <button type="submit" class="button button-primary">
-                Tallenna hakemus
-            </button>
-        </div>
-
-    </form>
-</section>
-
-<script>
-const searchInput = document.getElementById("search");
-const statusFilter = document.getElementById("status-filter");
-const applicationRows = document.querySelectorAll(".application-row");
-
-function filterApplications() {
-    const search = searchInput.value.toLowerCase();
-    const status = statusFilter.value;
-
-    applicationRows.forEach(row => {
-        const matchesSearch = row.dataset.search.includes(search);
-        const matchesStatus = !status || row.dataset.status === status;
-
-        row.style.display =
-            matchesSearch && matchesStatus ? "" : "none";
+    modal.addEventListener("click", (event) => {
+        if (event.target === modal) {
+            closeModal();
+        }
     });
-}
 
-searchInput.addEventListener("input", filterApplications);
-statusFilter.addEventListener("change", filterApplications);
-</script>
-
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !modal.hidden) {
+            closeModal();
+        }
+    });
+    </script>
 {% endblock %}

@@ -117,7 +117,7 @@ def add_application():
         add_event(
             con,
             application_id,
-            "Hakemus lisätty JobTrackeriin."
+            "Hakemus lisätty työnhakuseurantaan"
         )
 
     con.close()
@@ -235,6 +235,32 @@ def add_application_event(application_id):
         url_for("application_detail", application_id=application_id)
     )
 
+@app.route("/application/<int:application_id>/delete", methods=["POST"])
+def delete_application(application_id):
+    con = get_db()
+
+    with con:
+        application = con.execute("""
+            SELECT id FROM applications WHERE id = ?
+        """, (application_id,)).fetchone()
+
+        if application is None:
+            con.close()
+            abort(404)
+
+        # Poistetaan ensin hakemukseen liittyvät tapahtumat.
+        con.execute("""
+            DELETE FROM events WHERE application_id = ?
+        """, (application_id,))
+
+        # Poistetaan itse hakemus.
+        con.execute("""
+            DELETE FROM applications WHERE id = ?
+        """, (application_id,))
+
+    con.close()
+
+    return redirect(url_for("index"))
 
 if __name__ == "__main__":
     init_db()
