@@ -1,23 +1,74 @@
+
 <!doctype html>
 <html lang="fi">
 <head>
-  <meta charset="utf-8">
-  <title>JobTracker</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>JobTracker</title>
 </head>
 <body>
-  <h1>JobTracker</h1>
-  <table>
-    <tr><th>Yritys</th><th>Tehtävä</th><th>Hakupäivä</th><th>Tilanne</th></tr>
-    {% for r in rows %}
-    <tr>
-      <td>{{ r.company }}</td>
-      <td>{{ r.role }}</td>
-      <td>{{ r.applied_on }}</td>
-      <td>{{ r.status }}</td>
-    </tr>
-    {% else %}
-    <tr><td colspan="4">Ei vielä hakemuksia.</td></tr>
-    {% endfor %}
-  </table>
+
+    <h1>JobTracker</h1>
+
+    <h2>Lisää hakemus</h2>
+
+    <form action="{{ url_for('add_application') }}" method="POST">
+
+        <label>Yritys</label>
+        <input type="text" name="company" required>
+
+        <label>Tehtävä</label>
+        <input type="text" name="role" required>
+
+        <label>Hakupäivä</label>
+        <input type="date" name="applied_on"
+               value="{{ today }}" required>
+
+        <label>Tilanne</label>
+        <select name="status">
+            <option>Odottaa</option>
+            <option>Haastattelu</option>
+            <option>Hylätty</option>
+            <option>Tarjous</option>
+        </select>
+
+        <label>Työpaikkailmoitus</label>
+        <input type="url" name="job_url">
+
+        <label>Muistiinpanot</label>
+        <textarea name="notes"></textarea>
+
+        <button type="submit">Lisää hakemus</button>
+
+    </form>
+
+    <h2>Hakemukset</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Yritys</th>
+                <th>Tehtävä</th>
+                <th>Hakupäivä</th>
+                <th>Tilanne</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for r in rows %}
+            <tr>
+                <td>{{ r.company }}</td>
+                <td>{{ r.role }}</td>
+                <td>{{ r.applied_on }}</td>
+                <td>{{ r.status }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="4">Ei vielä hakemuksia.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
 </body>
 </html>
