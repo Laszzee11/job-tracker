@@ -221,6 +221,27 @@ p {
     color: #202b3c;
 }
 
+.stat-value-odottaa {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 12px 0 5px;
+    color: #e9a21e;
+}
+
+.stat-value-haastattelu {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 12px 0 5px;
+    color: #381ba1;
+}
+
+.stat-value-tarjous {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 12px 0 5px;
+    color: #4a9255;
+}
+
 .stat-description {
     font-size: 11px;
     color: #9aa5b3;
