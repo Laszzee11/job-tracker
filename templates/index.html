@@ -204,6 +204,10 @@
     </div>
 
     <script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // MODAL: Hakemuksen lisääminen
+
     const modal = document.getElementById("add-modal");
     const openButton = document.getElementById("open-add-modal");
     const closeButton = document.getElementById("close-add-modal");
@@ -236,5 +240,37 @@
             closeModal();
         }
     });
-    </script>
+
+    // FILTER: Hakemusten haku ja tilasuodatus
+
+    const searchInput = document.getElementById("search");
+    const statusFilter = document.getElementById("status-filter");
+    const applicationRows = document.querySelectorAll(".application-row");
+
+    function filterApplications() {
+
+        const search = searchInput.value.trim().toLowerCase();
+        const selectedStatus = statusFilter.value;
+
+        applicationRows.forEach(row => {
+
+            const rowSearch = row.dataset.search || "";
+            const rowStatus = row.dataset.status || "";
+
+            const matchesSearch = rowSearch.includes(search);
+
+            const matchesStatus =
+                selectedStatus === "" ||
+                rowStatus === selectedStatus;
+
+            row.style.display =
+                matchesSearch && matchesStatus ? "" : "none";
+        });
+    }
+
+    searchInput.addEventListener("input", filterApplications);
+    statusFilter.addEventListener("change", filterApplications);
+
+    });
+</script>
 {% endblock %}

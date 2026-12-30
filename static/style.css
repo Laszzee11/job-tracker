@@ -372,6 +372,94 @@ textarea {
     background: #ae3838;
 }
 
+/* Event history */
+
+.event-panel {
+    margin-bottom: 30px;
+}
+
+.event-form {
+    padding: 10px 24px 20px;
+}
+
+.event-form textarea {
+    min-height: 85px;
+}
+
+.event-list {
+    padding: 0 24px 20px;
+}
+
+.event-item {
+    padding: 16px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.event-item:last-child {
+    border-bottom: none;
+}
+
+.event-date {
+    color: #8995a5;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.event-description {
+    color: #354256;
+    line-height: 1.6;
+}
+
+.no-events {
+    font-size: 13px;
+    margin: 10px 0;
+}
+
+
+/* Delete section */
+
+.delete-panel {
+    margin-top: 30px;
+    margin-bottom: 30px;
+    border: 1px solid #f0dada;
+    background: #fffdfd;
+}
+
+.delete-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px;
+}
+
+.delete-information {
+    flex: 1;
+    min-width: 0;
+}
+
+.delete-information h2 {
+    color: #a63e3e;
+    margin: 0 0 8px;
+}
+
+.delete-information p {
+    font-size: 12px;
+    margin: 0;
+    max-width: 550px;
+}
+
+.button-danger {
+    background: #c94d4d;
+    color: white;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.button-danger:hover {
+    background: #ae3838;
+}
+
 /* Status labels */
 
 .status {
@@ -525,6 +613,13 @@ body.modal-open {
 }
 
 /* Responsive */
+@media (max-width: 650px) {
+    .delete-content {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+}
 
 @media (max-width: 600px) {
     .modal {
