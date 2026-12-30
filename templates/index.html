@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <title>JobTracker</title>
+</head>
+<body>
+  <h1>JobTracker</h1>
+  <table>
+    <tr><th>Yritys</th><th>Tehtävä</th><th>Hakupäivä</th><th>Tilanne</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td>{{ r.company }}</td>
+      <td>{{ r.role }}</td>
+      <td>{{ r.applied_on }}</td>
+      <td>{{ r.status }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="4">Ei vielä hakemuksia.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
