@@ -165,7 +165,7 @@ h2 {
 }
 
 p {
-    color: #788597;
+    color: #101111;
     line-height: 1.6;
 }
 
@@ -322,8 +322,8 @@ textarea {
 
 .applications-table th {
     padding: 13px 24px;
-    color: #8995a5;
-    font-size: 10px;
+    color: #31373f;
+    font-size: 12px;
     letter-spacing: 0.7px;
     background: #fafbfd;
     border-top: 1px solid #edf0f4;
@@ -350,13 +350,32 @@ textarea {
 }
 
 .table-link {
-    color: #4778df;
-    font-weight: 600;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    background: #edf3ff;
+    color: #3566cb;
+    font-weight: 700;
+    font-size: 13px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
 }
 
 .table-link:hover {
-    text-decoration: underline;
+    background: #dce8ff;
+    color: #244fae;
+    text-decoration: none;
+}
+
+.table-link:focus-visible {
+    outline: 2px solid #4778df;
+    outline-offset: 2px;
+}
+
+.table-link:focus-visible {
+    outline: 2px solid #4778df;
+    outline-offset: 2px;
 }
 
 .delete-panel {
