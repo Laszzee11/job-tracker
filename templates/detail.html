@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ application.company }} - JobTracker</title>
+</head>
+<body>
+
+    <p>
+        <a href="{{ url_for('index') }}">← Takaisin etusivulle</a>
+    </p>
+
+    <h1>{{ application.company }}</h1>
+    <h2>{{ application.role }}</h2>
+
+    <p>
+        Nykyinen tilanne: <strong>{{ application.status }}</strong>
+    </p>
+
+    <hr>
+
+    <h2>Muokkaa hakemuksen tietoja</h2>
+
+    <form
+        action="{{ url_for(
+            'edit_application',
+            application_id=application.id
+        ) }}"
+        method="POST"
+    >
+
+        <p>
+            <label>Yritys</label><br>
+            <input type="text" name="company"
+                   value="{{ application.company }}" required>
+        </p>
+
+        <p>
+            <label>Tehtävä</label><br>
+            <input type="text" name="role"
+                   value="{{ application.role }}" required>
+        </p>
+
+        <p>
+            <label>Hakupäivä</label><br>
+            <input type="date" name="applied_on"
+                   value="{{ application.applied_on }}" required>
+        </p>
+
+        <p>
+            <label>Tilanne</label><br>
+            <select name="status">
+                {% for status in statuses %}
+                <option value="{{ status }}"
+                    {% if application.status == status %}
+                        selected
+                    {% endif %}
+                >
+                    {{ status }}
+                </option>
+                {% endfor %}
+            </select>
+        </p>
+
+        <p>
+            <label>Työpaikkailmoitus</label><br>
+            <input type="url" name="job_url"
+                   value="{{ application.job_url or '' }}">
+        </p>
+
+        <p>
+            <label>Muistiinpanot</label><br>
+            <textarea name="notes" rows="5" cols="40">{{ application.notes or '' }}</textarea>
+        </p>
+
+        <button type="submit">Tallenna muutokset</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Tapahtumahistoria</h2>
+
+    <form
+        action="{{ url_for(
+            'add_application_event',
+            application_id=application.id
+        ) }}"
+        method="POST"
+    >
+
+        <p>
+            <label>Uusi tapahtuma tai muistiinpano</label><br>
+            <textarea name="description"
+                      rows="3"
+                      cols="40"
+                      placeholder="Esim. Rekrytoija soitti ja sovimme haastattelun..."
+                      required></textarea>
+        </p>
+
+        <button type="submit">Lisää tapahtuma</button>
+
+    </form>
+
+    <h3>Aiemmat tapahtumat</h3>
+
+    {% for event in events %}
+        <article>
+            <p>
+                <strong>{{ event.created_at }}</strong>
+            </p>
+            <p>{{ event.description }}</p>
+            <hr>
+        </article>
+    {% else %}
+        <p>Ei vielä tapahtumia.</p>
+    {% endfor %}
+
+</body>
+</html>

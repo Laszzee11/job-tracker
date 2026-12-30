@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}JobTracker{% endblock %}</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('index') }}" class="brand">
+            <span class="brand-icon">J</span>
+            <span>JobTracker</span>
+        </a>
+
+        <div class="nav-label">TYÖTILA</div>
+
+        <nav>
+            <a href="{{ url_for('index') }}"
+               class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">
+                <span>▦</span> Yleiskatsaus
+            </a>
+
+            <a href="{{ url_for('index') }}#applications"
+               class="nav-link">
+                <span>▤</span> Hakemukset
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-note">
+                <span class="online-dot"></span>
+                Paikallinen työtila
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <span class="topbar-label">TYÖNHAKU / JOBTRACKER</span>
+            <span class="local-label">● Paikallinen sovellus</span>
+        </header>
+
+        <div class="page-content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>

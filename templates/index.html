@@ -1,74 +1,208 @@
+{% extends "base.html" %}
 
-<!doctype html>
-<html lang="fi">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>JobTracker</title>
-</head>
-<body>
+{% block title %}Yleiskatsaus - JobTracker{% endblock %}
 
-    <h1>JobTracker</h1>
+{% block content %}
 
-    <h2>Lisää hakemus</h2>
+<div class="page-heading">
+    <div>
+        <h1>Yleiskatsaus</h1>
+        <p>Seuraa työnhakusi etenemistä ja hallitse hakemuksiasi.</p>
+    </div>
 
-    <form action="{{ url_for('add_application') }}" method="POST">
+    <a href="#add-form" class="button button-primary">
+        + Lisää hakemus
+    </a>
+</div>
 
-        <label>Yritys</label>
-        <input type="text" name="company" required>
+<section class="stats-grid">
 
-        <label>Tehtävä</label>
-        <input type="text" name="role" required>
+    <div class="stat-card">
+        <div class="stat-label">Hakemuksia yhteensä</div>
+        <div class="stat-value">{{ rows|length }}</div>
+        <div class="stat-description">Kaikki tallennetut hakemukset</div>
+    </div>
 
-        <label>Hakupäivä</label>
-        <input type="date" name="applied_on"
-               value="{{ today }}" required>
+    <div class="stat-card">
+        <div class="stat-label">Odottaa vastausta</div>
+        <div class="stat-value">{{ rows|selectattr('status', 'equalto', 'Odottaa')|list|length }}</div>
+        <div class="stat-description">Käsittelyssä olevat hakemukset</div>
+    </div>
 
-        <label>Tilanne</label>
-        <select name="status">
-            <option>Odottaa</option>
-            <option>Haastattelu</option>
-            <option>Hylätty</option>
-            <option>Tarjous</option>
+    <div class="stat-card">
+        <div class="stat-label">Haastattelut</div>
+        <div class="stat-value">{{ rows|selectattr('status', 'equalto', 'Haastattelu')|list|length }}</div>
+        <div class="stat-description">Edennyt rekrytointiprosessissa</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-label">Tarjoukset</div>
+        <div class="stat-value">{{ rows|selectattr('status', 'equalto', 'Tarjous')|list|length }}</div>
+        <div class="stat-description">Saadut työtarjoukset</div>
+    </div>
+
+</section>
+
+<section class="panel" id="applications">
+
+    <div class="panel-heading">
+        <div>
+            <h2>Hakemukset</h2>
+            <p>Kaikki työnhakusi yhdessä paikassa.</p>
+        </div>
+    </div>
+
+    <div class="filters">
+        <input type="search"
+               id="search"
+               placeholder="Hae yritystä tai tehtävää...">
+
+        <select id="status-filter">
+            <option value="">Kaikki tilanteet</option>
+            <option value="Odottaa">Odottaa</option>
+            <option value="Haastattelu">Haastattelu</option>
+            <option value="Hylätty">Hylätty</option>
+            <option value="Tarjous">Tarjous</option>
         </select>
+    </div>
 
-        <label>Työpaikkailmoitus</label>
-        <input type="url" name="job_url">
+    <div class="table-wrapper">
+        <table class="applications-table">
+            <thead>
+                <tr>
+                    <th>YRITYS</th>
+                    <th>TEHTÄVÄ</th>
+                    <th>HAKUPÄIVÄ</th>
+                    <th>TILANNE</th>
+                    <th></th>
+                </tr>
+            </thead>
 
-        <label>Muistiinpanot</label>
-        <textarea name="notes"></textarea>
+            <tbody id="application-list">
+                {% for r in rows %}
+                <tr class="application-row"
+                    data-search="{{ (r.company ~ ' ' ~ r.role)|lower }}"
+                    data-status="{{ r.status }}">
 
-        <button type="submit">Lisää hakemus</button>
+                    <td class="company-cell">
+                        {{ r.company }}
+                    </td>
+
+                    <td>{{ r.role }}</td>
+
+                    <td>{{ r.applied_on }}</td>
+
+                    <td>
+                        <span class="status status-{{ r.status|lower }}">
+                            {{ r.status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a class="table-link"
+                           href="{{ url_for('application_detail', application_id=r.id) }}">
+                            Avaa →
+                        </a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        <div class="empty-icon">▤</div>
+                        <strong>Ei vielä hakemuksia</strong>
+                        <p>Lisää ensimmäinen hakemuksesi aloittaaksesi.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="panel form-panel" id="add-form">
+    <div class="panel-heading">
+        <div>
+            <h2>Lisää uusi hakemus</h2>
+            <p>Tallenna uusi työpaikkahakemus seurantaan.</p>
+        </div>
+    </div>
+
+    <form action="{{ url_for('add_application') }}" method="POST"
+          class="application-form">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Yritys *</label>
+                <input type="text" name="company"
+                       placeholder="Yrityksen nimi" required>
+            </div>
+
+            <div class="form-group">
+                <label>Haettu tehtävä *</label>
+                <input type="text" name="role"
+                       placeholder="Esim. IT-asiantuntija" required>
+            </div>
+
+            <div class="form-group">
+                <label>Hakupäivä *</label>
+                <input type="date" name="applied_on"
+                       value="{{ today }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Tilanne</label>
+                <select name="status">
+                    <option>Odottaa</option>
+                    <option>Haastattelu</option>
+                    <option>Hylätty</option>
+                    <option>Tarjous</option>
+                </select>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Työpaikkailmoituksen URL</label>
+                <input type="url" name="job_url"
+                       placeholder="https://...">
+            </div>
+
+            <div class="form-group full-width">
+                <label>Muistiinpanot</label>
+                <textarea name="notes" rows="3"
+                          placeholder="Lisätietoja hakemuksesta..."></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="button button-primary">
+                Tallenna hakemus
+            </button>
+        </div>
 
     </form>
+</section>
 
-    <h2>Hakemukset</h2>
+<script>
+const searchInput = document.getElementById("search");
+const statusFilter = document.getElementById("status-filter");
+const applicationRows = document.querySelectorAll(".application-row");
 
-    <table>
-        <thead>
-            <tr>
-                <th>Yritys</th>
-                <th>Tehtävä</th>
-                <th>Hakupäivä</th>
-                <th>Tilanne</th>
-            </tr>
-        </thead>
+function filterApplications() {
+    const search = searchInput.value.toLowerCase();
+    const status = statusFilter.value;
 
-        <tbody>
-            {% for r in rows %}
-            <tr>
-                <td>{{ r.company }}</td>
-                <td>{{ r.role }}</td>
-                <td>{{ r.applied_on }}</td>
-                <td>{{ r.status }}</td>
-            </tr>
-            {% else %}
-            <tr>
-                <td colspan="4">Ei vielä hakemuksia.</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+    applicationRows.forEach(row => {
+        const matchesSearch = row.dataset.search.includes(search);
+        const matchesStatus = !status || row.dataset.status === status;
 
-</body>
-</html>
+        row.style.display =
+            matchesSearch && matchesStatus ? "" : "none";
+    });
+}
+
+searchInput.addEventListener("input", filterApplications);
+statusFilter.addEventListener("change", filterApplications);
+</script>
+
+{% endblock %}
