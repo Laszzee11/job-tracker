@@ -31,6 +31,12 @@
                 <span>▤</span>
                 Hakemukset
             </a>
+
+            <a href="{{ url_for('analytics') }}"
+            class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">
+                <span>📊</span>
+                Analytiikka
+            </a>
         </nav>
 
         <div class="sidebar-bottom">

@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="analytics-page">
+
+    <div class="page-header">
+        <div>
+            <h1>Analytiikka</h1>
+            <p class="page-subtitle">
+                Yhteenveto työnhaun etenemisestä ja hakemusten tuloksista.
+            </p>
+        </div>
+
+        <a href="{{ url_for('index') }}" class="button button-secondary">
+            ← Yleiskatsaukseen
+        </a>
+    </div>
+
+    <!-- Yhteenveto -->
+    <div class="analytics-summary">
+
+        <div class="analytics-card">
+            <span class="analytics-label">Hakemuksia yhteensä</span>
+            <strong class="analytics-value">{{ total }}</strong>
+            <span class="analytics-description">Kaikki lisätyt hakemukset</span>
+        </div>
+
+        <div class="analytics-card">
+            <span class="analytics-label">Odottaa vastausta</span>
+            <strong class="analytics-value">
+                {{ shares.get('Odottaa', (0, 0))[0] }}
+            </strong>
+            <span class="analytics-description">Käsittelyssä olevat hakemukset</span>
+        </div>
+
+        <div class="analytics-card">
+            <span class="analytics-label">Haastattelut</span>
+            <strong class="analytics-value">
+                {{ shares.get('Haastattelu', (0, 0))[0] }}
+            </strong>
+            <span class="analytics-description">Haastatteluun edenneet</span>
+        </div>
+
+        <div class="analytics-card">
+            <span class="analytics-label">Tarjoukset</span>
+            <strong class="analytics-value">
+                {{ shares.get('Tarjous', (0, 0))[0] }}
+            </strong>
+            <span class="analytics-description">Saadut työtarjoukset</span>
+        </div>
+
+    </div>
+
+    <!-- Hakemusten jakauma -->
+    <section class="analytics-panel">
+        <div class="analytics-section-header">
+            <div>
+                <h2>Hakemusten jakauma</h2>
+                <p>Hakemusten jakautuminen eri tilanteisiin.</p>
+            </div>
+        </div>
+
+        {% for status, (n, pct) in shares.items() %}
+        <div class="analytics-status-row">
+
+            <div class="analytics-status-info">
+                <span>{{ status }}</span>
+                <strong>{{ n }} <small>({{ pct }} %)</small></strong>
+            </div>
+
+            <div class="analytics-bar-track">
+                <div
+                    class="analytics-bar analytics-bar-{{ loop.index0 }}"
+                    style="--bar-width: {{ pct }}%;"
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+    </section>
+
+    <!-- Vastausajat -->
+    <section class="analytics-panel">
+        <div class="analytics-section-header">
+            <div>
+                <h2>Vastausajat</h2>
+                <p>Kuinka nopeasti työnantajat ovat vastanneet hakemuksiin.</p>
+            </div>
+        </div>
+
+        {% if answered %}
+        <div class="response-time-grid">
+
+            <div class="response-time-card">
+                <span class="analytics-label">Keskimääräinen vastausaika</span>
+                <strong class="analytics-value">{{ avg }} <small>päivää</small></strong>
+            </div>
+
+            <div class="response-time-card">
+                <span class="analytics-label">Mediaanivastausaika</span>
+                <strong class="analytics-value">{{ med }} <small>päivää</small></strong>
+            </div>
+
+        </div>
+
+        <p class="analytics-note">
+            Laskenta perustuu {{ answered }} vastattuun hakemukseen.
+        </p>
+
+        {% else %}
+        <div class="analytics-empty">
+            <span class="analytics-empty-icon">◷</span>
+            <strong>Vastaustietoja ei vielä ole</strong>
+            <p>
+                Vastausaikatilastot muodostuvat, kun hakemuksiin
+                alkaa tulla vastauksia ja vastauspäivät tallennetaan.
+            </p>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+{% endblock %}

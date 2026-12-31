@@ -1,6 +1,7 @@
 import sqlite3
 from pathlib import Path
 from datetime import date, datetime
+from statistics import median
 
 from flask import (
     Flask,
@@ -22,12 +23,14 @@ STATUSES = [
     "Tarjous"
 ]
 
+# TIETOKANTAYHTEYS
 
 def get_db():
     con = sqlite3.connect(DB_PATH)
     con.row_factory = sqlite3.Row
     return con
 
+# TIETOKANNAN ALUSTUS
 
 def init_db():
     con = get_db()
@@ -57,8 +60,24 @@ def init_db():
             )
         """)
 
+        # Tarkistetaan, löytyykö vastauspäivän sarake.
+        cols = [
+            r["name"]
+            for r in con.execute(
+                "PRAGMA table_info(applications)"
+            ).fetchall()
+        ]
+
+        # Lisätään sarake olemassa olevaan tietokantaan tarvittaessa.
+        if "responded_on" not in cols:
+            con.execute("""
+                ALTER TABLE applications
+                ADD COLUMN responded_on TEXT
+            """)
+
     con.close()
 
+# TAPAHTUMAN LISÄÄMINEN
 
 def add_event(con, application_id, description):
     created_at = datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -69,6 +88,7 @@ def add_event(con, application_id, description):
         VALUES (?, ?, ?)
     """, (application_id, description, created_at))
 
+# YLEISKATSAUS
 
 @app.route("/")
 def index():
@@ -87,6 +107,7 @@ def index():
         today=date.today().isoformat()
     )
 
+# UUDEN HAKEMUKSEN LISÄÄMINEN
 
 @app.route("/add", methods=["POST"])
 def add_application():
@@ -106,11 +127,26 @@ def add_application():
     con = get_db()
 
     with con:
+        # Jos hakemus lisätään suoraan muuhun kuin Odottaa-tilaan,
+        # vastauspäiväksi asetetaan nykyinen päivä.
+        responded_on = (
+            None if status == "Odottaa"
+            else date.today().isoformat()
+        )
+
         cursor = con.execute("""
             INSERT INTO applications
-            (company, role, applied_on, status, job_url, notes)
-            VALUES (?, ?, ?, ?, ?, ?)
-        """, (company, role, applied_on, status, job_url, notes))
+            (company, role, applied_on, status, job_url, notes, responded_on)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
+        """, (
+            company,
+            role,
+            applied_on,
+            status,
+            job_url,
+            notes,
+            responded_on
+        ))
 
         application_id = cursor.lastrowid
 
@@ -124,6 +160,7 @@ def add_application():
 
     return redirect(url_for("index"))
 
+# HAKEMUKSEN TARKASTELU
 
 @app.route("/application/<int:application_id>")
 def application_detail(application_id):
@@ -152,6 +189,50 @@ def application_detail(application_id):
         statuses=STATUSES
     )
 
+# ANALYTIIKKA
+
+@app.route("/analytics")
+def analytics():
+    con = get_db()
+
+    rows = con.execute("""
+        SELECT * FROM applications
+    """).fetchall()
+
+    con.close()
+
+    total = len(rows)
+
+    # Hakemusten tilajakauma
+    shares = {}
+
+    for status in STATUSES:
+        n = sum(r["status"] == status for r in rows)
+
+        pct = round(100 * n / total) if total else 0
+
+        shares[status] = (n, pct)
+
+    # Vastausaikojen laskeminen
+    days = [
+        (
+            date.fromisoformat(r["responded_on"])
+            - date.fromisoformat(r["applied_on"])
+        ).days
+        for r in rows
+        if r["responded_on"]
+    ]
+
+    return render_template(
+        "analytics.html",
+        total=total,
+        shares=shares,
+        answered=len(days),
+        avg=round(sum(days) / len(days), 1) if days else None,
+        med=median(days) if days else None
+    )
+
+# HAKEMUKSEN MUOKKAAMINEN
 
 @app.route("/application/<int:application_id>/edit", methods=["POST"])
 def edit_application(application_id):
@@ -172,14 +253,26 @@ def edit_application(application_id):
 
     with con:
         old_application = con.execute("""
-            SELECT status FROM applications WHERE id = ?
+            SELECT status, responded_on
+            FROM applications
+            WHERE id = ?
         """, (application_id,)).fetchone()
 
         if old_application is None:
-            con.close()
             abort(404)
 
         old_status = old_application["status"]
+        old_responded_on = old_application["responded_on"]
+
+        # Määritetään vastauspäivä uuden tilan perusteella.
+        if status == "Odottaa":
+            responded_on = None
+
+        elif old_status == "Odottaa":
+            responded_on = date.today().isoformat()
+
+        else:
+            responded_on = old_responded_on
 
         con.execute("""
             UPDATE applications
@@ -188,13 +281,21 @@ def edit_application(application_id):
                 applied_on = ?,
                 status = ?,
                 job_url = ?,
-                notes = ?
+                notes = ?,
+                responded_on = ?
             WHERE id = ?
         """, (
-            company, role, applied_on,
-            status, job_url, notes, application_id
+            company,
+            role,
+            applied_on,
+            status,
+            job_url,
+            notes,
+            responded_on,
+            application_id
         ))
 
+        # Tallennetaan tilanmuutos tapahtumahistoriaan.
         if old_status != status:
             add_event(
                 con,
@@ -208,6 +309,7 @@ def edit_application(application_id):
         url_for("application_detail", application_id=application_id)
     )
 
+# TAPAHTUMAN LISÄÄMINEN HAKEMUKSELLE
 
 @app.route("/application/<int:application_id>/event", methods=["POST"])
 def add_application_event(application_id):
@@ -224,7 +326,6 @@ def add_application_event(application_id):
         """, (application_id,)).fetchone()
 
         if application is None:
-            con.close()
             abort(404)
 
         add_event(con, application_id, description)
@@ -234,6 +335,8 @@ def add_application_event(application_id):
     return redirect(
         url_for("application_detail", application_id=application_id)
     )
+
+# HAKEMUKSEN POISTAMINEN
 
 @app.route("/application/<int:application_id>/delete", methods=["POST"])
 def delete_application(application_id):
@@ -245,30 +348,42 @@ def delete_application(application_id):
         """, (application_id,)).fetchone()
 
         if application is None:
-            con.close()
             abort(404)
 
-        # Poistetaan ensin hakemukseen liittyvät tapahtumat.
+        # Poistetaan hakemukseen liittyvät tapahtumat.
         con.execute("""
-            DELETE FROM events WHERE application_id = ?
+            DELETE FROM events
+            WHERE application_id = ?
         """, (application_id,))
 
         # Poistetaan itse hakemus.
         con.execute("""
-            DELETE FROM applications WHERE id = ?
+            DELETE FROM applications
+            WHERE id = ?
         """, (application_id,))
 
     con.close()
 
     return redirect(url_for("index"))
 
+# PÄIVÄMÄÄRÄN MUOTOILU TEMPLATEISSA
+
 @app.template_filter("fi_date")
 def fi_date(value):
     if not value:
         return ""
+
     d = date.fromisoformat(value)
+
     return f"{d.day}.{d.month}.{d.year}"
+
+# SOVELLUKSEN KÄYNNISTYS
 
 if __name__ == "__main__":
     init_db()
-    app.run(host="127.0.0.1", port=5000, debug=True)
+
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=True
+    )
