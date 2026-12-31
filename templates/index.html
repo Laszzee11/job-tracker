@@ -98,7 +98,7 @@
 
                     <td>{{ r.role }}</td>
 
-                    <td>{{ r.applied_on }}</td>
+                    <td>{{ r.applied_on | fi_date }}</td>
 
                     <td>
                         <span class="status status-{{ r.status|lower }}">

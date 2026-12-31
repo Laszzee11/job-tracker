@@ -262,6 +262,13 @@ def delete_application(application_id):
 
     return redirect(url_for("index"))
 
+@app.template_filter("fi_date")
+def fi_date(value):
+    if not value:
+        return ""
+    d = date.fromisoformat(value)
+    return f"{d.day}.{d.month}.{d.year}"
+
 if __name__ == "__main__":
     init_db()
     app.run(host="127.0.0.1", port=5000, debug=True)
