@@ -54,6 +54,7 @@
 
     <!-- Hakemusten jakauma -->
     <section class="analytics-panel">
+
         <div class="analytics-section-header">
             <div>
                 <h2>Hakemusten jakauma</h2>
@@ -71,17 +72,28 @@
 
             <div class="analytics-bar-track">
                 <div
-                    class="analytics-bar analytics-bar-{{ loop.index0 }}"
-                    style="--bar-width: {{ pct }}%;"
+                    class="analytics-pixels"
+                    style="--total-applications: {{ total }};">
+
+                    {% for application in applications if application.status == status %}
+                    <div
+                        
+                        class="analytics-pixel status-{{ application.status | lower }}"
+                        title="{{ application.company }} – {{ application.status }}">
+                    </div>
+                    {% endfor %}
+
                 </div>
             </div>
 
         </div>
         {% endfor %}
+
     </section>
 
     <!-- Vastausajat -->
     <section class="analytics-panel">
+
         <div class="analytics-section-header">
             <div>
                 <h2>Vastausajat</h2>
@@ -94,12 +106,16 @@
 
             <div class="response-time-card">
                 <span class="analytics-label">Keskimääräinen vastausaika</span>
-                <strong class="analytics-value">{{ avg }} <small>päivää</small></strong>
+                <strong class="analytics-value">
+                    {{ avg }} <small>päivää</small>
+                </strong>
             </div>
 
             <div class="response-time-card">
                 <span class="analytics-label">Mediaanivastausaika</span>
-                <strong class="analytics-value">{{ med }} <small>päivää</small></strong>
+                <strong class="analytics-value">
+                    {{ med }} <small>päivää</small>
+                </strong>
             </div>
 
         </div>
@@ -118,6 +134,7 @@
             </p>
         </div>
         {% endif %}
+
     </section>
 
 </div>

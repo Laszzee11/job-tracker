@@ -197,6 +197,7 @@ def analytics():
 
     rows = con.execute("""
         SELECT * FROM applications
+        ORDER BY applied_on DESC
     """).fetchall()
 
     con.close()
@@ -208,9 +209,7 @@ def analytics():
 
     for status in STATUSES:
         n = sum(r["status"] == status for r in rows)
-
         pct = round(100 * n / total) if total else 0
-
         shares[status] = (n, pct)
 
     # Vastausaikojen laskeminen
@@ -229,7 +228,8 @@ def analytics():
         shares=shares,
         answered=len(days),
         avg=round(sum(days) / len(days), 1) if days else None,
-        med=median(days) if days else None
+        med=median(days) if days else None,
+        applications=rows
     )
 
 # HAKEMUKSEN MUOKKAAMINEN
