@@ -6,7 +6,7 @@
 
 <div class="page-heading">
     <div>
-        <h1>Yleiskatsaus</h1>
+        <h1 class="brand">Yleiskatsaus</h1>
         <p>Seuraa työnhakusi etenemistä ja hallitse hakemuksiasi.</p>
     </div>
 
@@ -34,7 +34,7 @@
     <div class="stat-card">
         <div class="stat-label">Haastattelut</div>
         <div class="stat-value-haastattelu">{{ rows|selectattr('status', 'equalto', 'Haastattelu')|list|length }}</div>
-        <div class="stat-description">Edennyt rekrytointiprosessissa</div>
+        <div class="stat-description">Kutsut haastatteluihin</div>
     </div>
 
     <div class="stat-card">
@@ -55,7 +55,7 @@
 
     <div class="panel-heading">
         <div>
-            <h2>Hakemukset</h2>
+            <h2 class="brand">Hakemukset</h2>
             <p>Kaikki työnhakusi yhdessä paikassa.</p>
         </div>
     </div>

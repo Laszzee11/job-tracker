@@ -79,10 +79,20 @@ textarea {
     display: flex;
     align-items: center;
     gap: 11px;
-    font-size: 19px;
+    font-family: 'Silkscreen', cursive;
+    font-size: 25px;
     font-weight: 700;
+    letter-spacing: -1.5px;
     color: var(--pink-light);
-    margin-bottom: 48px;
+    margin-bottom: 10px;
+}
+
+.brand span {
+    /* Terävä retro-varjo ilman sumennusta (blur = 0) */
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.35);
+    /* Poistaa fontin pehmennyksen selaimessa, jos tuettu */
+    -webkit-font-smoothing: none;
+    font-smooth: never;
 }
 
 .brand-icon {
@@ -98,12 +108,25 @@ textarea {
 }
 
 .nav-label {
+    font-family: 'Courier New', Courier, monospace;
     color: #897d8d;
-    font-size: 10px;
+    font-size: 15px;
     font-weight: 700;
-    letter-spacing: 1.5px;
+    letter-spacing: 2px;
     margin: 0 0 12px 10px;
+    text-transform: uppercase;
 }
+
+.nav-label::before {
+    content: "--- "; /* Tai kokeile "> " tai ":: " */
+    opacity: 0.6;
+}
+
+.nav-label::after {
+    content: " ---"; /* Tai kokeile "> " tai ":: " */
+    opacity: 0.6;
+}
+
 
 .nav-link {
     display: flex;
