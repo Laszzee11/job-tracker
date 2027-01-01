@@ -900,6 +900,83 @@ body.modal-open {
     font-weight: 500;
 }
 
+/* Weekly application chart */
+
+.weekly-chart {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 8px;
+    height: 230px;
+    padding: 20px 5px 5px;
+    border-bottom: 1px solid var(--border);
+}
+
+.weekly-chart-column {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    gap: 7px;
+    min-width: 0;
+}
+
+.weekly-chart-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--pink-light);
+}
+
+.weekly-chart-bar-container {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    height: 140px;
+}
+
+.weekly-chart-bar {
+    width: 65%;
+    height: var(--bar-height);
+    min-height: 3px;
+    background: linear-gradient(
+        180deg,
+        #ffb6d2 0%,
+        #f078a8 50%,
+        #d94f87 100%
+    );
+    border: 1px solid #ffb6d2;
+    box-shadow:
+        inset 1px 1px 0 rgba(255,255,255,0.2),
+        2px 2px 0 #17151b;
+    transition: height 0.3s ease;
+}
+
+.weekly-chart-label {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .weekly-chart {
+        gap: 5px;
+        padding-left: 2px;
+        padding-right: 2px;
+    }
+
+    .weekly-chart-bar {
+        width: 85%;
+    }
+
+    .weekly-chart-label {
+        font-size: 9px;
+    }
+}
+
 /* =========================================
    3D PIXEL PROGRESS BARS
 ========================================= */

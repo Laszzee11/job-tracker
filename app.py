@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from statistics import median
 
 from flask import (
@@ -221,6 +221,36 @@ def analytics():
         for r in rows
         if r["responded_on"]
     ]
+    
+     # Viimeisen 8 viikon hakemusmäärät
+    today = date.today()
+
+    current_monday = today - timedelta(days=today.weekday())
+
+    weeks = [
+        current_monday - timedelta(weeks=i)
+        for i in reversed(range(6))
+    ]
+
+    weekly_counts = {week: 0 for week in weeks}
+
+    for application in rows:
+        applied_date = date.fromisoformat(application["applied_on"])
+        week_start = applied_date - timedelta(days=applied_date.weekday())
+
+        if week_start in weekly_counts:
+            weekly_counts[week_start] += 1
+
+    weekly_data = [
+    {
+        "week": (
+            f"{week.strftime('%d.%m.')}-"
+            f"{(week + timedelta(days=6)).strftime('%d.%m.')}"
+        ),
+        "count": weekly_counts[week]
+    }
+    for week in weeks
+    ]
 
     return render_template(
         "analytics.html",
@@ -229,7 +259,8 @@ def analytics():
         answered=len(days),
         avg=round(sum(days) / len(days), 1) if days else None,
         med=median(days) if days else None,
-        applications=rows
+        applications=rows,
+        weekly_data=weekly_data
     )
 
 # HAKEMUKSEN MUOKKAAMINEN
