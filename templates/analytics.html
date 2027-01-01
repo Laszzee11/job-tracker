@@ -91,6 +91,53 @@
 
     </section>
 
+    <!-- Hakemukset ajan kuluessa -->
+    <section class="analytics-panel">
+
+        <div class="analytics-section-header">
+            <div>
+                <h2>Hakemukset ajan kuluessa</h2>
+                <p>Viikoittain lähetettyjen työhakemusten määrä.</p>
+            </div>
+        </div>
+
+        <div class="weekly-chart">
+            {% for week in weekly_data %}
+            <div class="weekly-chart-column">
+
+                <div class="weekly-chart-value">
+                    {{ week.count }}
+                    {% if week.count == 1 %}
+                        hakemus
+                    {% else %}
+                        hakemusta
+                    {% endif %}
+                </div>
+
+                <div class="weekly-chart-bar-container">
+                    {% if week.count > 0 %}
+                        {% for i in range(week.count) %}
+                            <div class="pixel-block"></div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="pixel-empty"></div>
+                    {% endif %}
+                </div>
+
+                <span class="weekly-chart-label">
+                    {{ week.week }}
+                </span>
+
+            </div>
+            {% endfor %}
+        </div>
+
+        <p class="analytics-note">
+            Näytetään viimeiset 6 viikkoa. Myös viikot ilman hakemuksia näkyvät.
+        </p>
+
+    </section>
+
     <!-- Vastausajat -->
     <section class="analytics-panel">
 
@@ -134,45 +181,6 @@
             </p>
         </div>
         {% endif %}
-
-    </section>
-
-    <!-- Hakemukset ajan kuluessa -->
-    <section class="analytics-panel">
-
-        <div class="analytics-section-header">
-            <div>
-                <h2>Hakemukset ajan kuluessa</h2>
-                <p>Viikoittain lähetettyjen työhakemusten määrä.</p>
-            </div>
-        </div>
-
-        <div class="weekly-chart">
-            {% for week in weekly_data %}
-            <div class="weekly-chart-column">
-
-                <div class="weekly-chart-value">
-                    {{ week.count }}
-                </div>
-
-                <div class="weekly-chart-bar-container">
-                    <div
-                        class="weekly-chart-bar"
-                        style="--bar-height: {{ (week.count / ([weekly_data | map(attribute='count') | max, 1] | max) * 100) }}%;">
-                    </div>
-                </div>
-
-                <span class="weekly-chart-label">
-                    {{ week.week }}
-                </span>
-
-            </div>
-            {% endfor %}
-        </div>
-
-        <p class="analytics-note">
-            Näytetään viimeiset 8 viikkoa. Myös viikot ilman hakemuksia näkyvät.
-        </p>
 
     </section>
 

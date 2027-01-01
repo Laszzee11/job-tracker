@@ -909,7 +909,7 @@ body.modal-open {
     gap: 8px;
     height: 230px;
     padding: 20px 5px 5px;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 3px solid var(--border);
 }
 
 .weekly-chart-column {
@@ -919,43 +919,57 @@ body.modal-open {
     align-items: center;
     justify-content: flex-end;
     height: 100%;
-    gap: 7px;
+    gap: 8px;
     min-width: 0;
 }
 
 .weekly-chart-value {
-    font-size: 12px;
     font-weight: 700;
     color: var(--pink-light);
+    text-shadow: 2px 2px 0 #17151b;
 }
 
+/* Pinoaa palikat päällekkäin alhaalta ylös */
 .weekly-chart-bar-container {
     display: flex;
-    align-items: flex-end;
-    justify-content: center;
+    flex-direction: column-reverse;
+    align-items: center;
+    justify-content: flex-start;
     width: 100%;
-    height: 140px;
+    height: 160px; /* Varmista että max-palikat mahtuvat tähän */
+    gap: 6px;      /* Rako palikoiden välissä */
 }
 
-.weekly-chart-bar {
+/* Yksittäinen paksu pikseli (1 hakemus) */
+.pixel-block {
     width: 65%;
-    height: var(--bar-height);
-    min-height: 3px;
-    background: linear-gradient(
-        180deg,
-        #ffb6d2 0%,
-        #f078a8 50%,
-        #d94f87 100%
-    );
-    border: 1px solid #ffb6d2;
+    height: 22px;  /* Palikan paksuus – säädä tästä! */
+    background:  #d94f87;
+        
+    border: 2px solid #ffe4f0;
     box-shadow:
-        inset 1px 1px 0 rgba(255,255,255,0.2),
-        2px 2px 0 #17151b;
-    transition: height 0.3s ease;
+        inset -3px -3px 0 rgba(0, 0, 0, 0.25),
+        inset 3px 3px 0 rgba(255, 255, 255, 0.3),
+        3px 3px 0 #17151b;
+    transition: transform 0.1s steps(2), filter 0.1s;
+}
+
+/* Hover-efekti yksittäiseen palikkaan */
+.pixel-block:hover {
+    filter: brightness(1.15);
+    transform: translateY(-2px);
+}
+
+/* Ohut pohjaviiva 0 hakemuksen viikolle */
+.pixel-empty {
+    width: 65%;
+    height: 4px;
+    background-color: #ffb6d2;
+    opacity: 0.6;
 }
 
 .weekly-chart-label {
-    font-size: 11px;
+    font-size: 14px;
     color: var(--muted);
     white-space: nowrap;
     text-align: center;
